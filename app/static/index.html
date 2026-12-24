@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Conversor Simples — 100% Offline</title>
+  <link rel="stylesheet" href="/static/styles.css">
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+            <polyline points="14 2 14 8 20 8"></polyline>
+            <path d="m9 15 2 2 4-4"></path>
+          </svg>
+        </div>
+        <div>
+          <h1>Conversor Simples</h1>
+          <p class="subtitle">Documentos, imagens e dados no seu computador</p>
+        </div>
+      </div>
+
+      <div class="topbar-actions">
+        <span class="offline-badge" title="Nenhum arquivo sai do seu computador">
+          <span class="dot"></span>
+          100% Offline
+        </span>
+        <button id="themeToggle" class="icon-btn" type="button" aria-label="Alternar tema claro ou escuro" title="Alternar tema">
+          <svg class="icon-sun" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="5"></circle>
+            <line x1="12" y1="1" x2="12" y2="3"></line>
+            <line x1="12" y1="21" x2="12" y2="23"></line>
+            <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+            <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+            <line x1="1" y1="12" x2="3" y2="12"></line>
+            <line x1="21" y1="12" x2="23" y2="12"></line>
+            <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+            <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+          </svg>
+          <svg class="icon-moon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <main class="main-card">
+      <div id="dropzone" class="dropzone" tabindex="0" role="button" aria-label="Arraste e solte arquivos ou clique para selecionar">
+        <input id="fileInput" type="file" multiple hidden>
+        <div class="dropzone-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="32" height="32" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+            <polyline points="17 8 12 3 7 8"></polyline>
+            <line x1="12" y1="3" x2="12" y2="15"></line>
+          </svg>
+        </div>
+        <p class="dropzone-title">Arraste e solte seus arquivos aqui</p>
+        <p class="dropzone-hint">ou <span class="link-text">clique para selecionar</span> no computador</p>
+        <p class="dropzone-formats">MD · PDF · DOCX · TXT · HTML · PNG · JPG · WEBP · BMP · ICO · CSV · JSON · XLSX</p>
+      </div>
+
+      <section id="selectionSection" class="section hidden">
+        <div class="section-header">
+          <h2>Arquivos selecionados</h2>
+          <button id="clearFilesBtn" class="text-btn" type="button">Limpar</button>
+        </div>
+        <ul id="fileList" class="file-list"></ul>
+      </section>
+
+      <section id="targetSection" class="section hidden">
+        <div class="section-header">
+          <h2>Converter para</h2>
+          <span id="batchHint" class="batch-hint hidden"></span>
+        </div>
+        <div id="targetChips" class="chip-group" role="radiogroup" aria-label="Formato de destino"></div>
+        <div id="limitNotice" class="notice notice-info hidden" role="note"></div>
+        <button id="convertBtn" class="primary-btn" type="button" disabled>Converter agora</button>
+      </section>
+
+      <section id="inlineError" class="notice notice-error hidden" role="alert"></section>
+
+      <section id="progressSection" class="section progress-card hidden" aria-live="polite">
+        <div class="progress-header">
+          <span id="progressStage">Preparando...</span>
+          <span id="progressPercent">0%</span>
+        </div>
+        <div class="progress-track">
+          <div id="progressBar" class="progress-bar" style="width: 0%"></div>
+        </div>
+      </section>
+
+      <section id="resultSection" class="section result-card hidden" aria-live="polite">
+        <div id="resultSuccess" class="hidden">
+          <div class="result-title success-text">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path>
+              <polyline points="22 4 12 14.01 9 11.01"></polyline>
+            </svg>
+            <span>Conversão concluída</span>
+          </div>
+          <p id="resultFilename" class="result-filename"></p>
+          <ul id="resultWarnings" class="result-warnings hidden"></ul>
+          <div class="result-actions">
+            <a id="downloadLink" class="primary-btn" href="#" download>Baixar arquivo</a>
+            <button id="convertAnotherBtn" class="secondary-btn" type="button">Converter outro arquivo</button>
+          </div>
+        </div>
+
+        <div id="resultError" class="hidden">
+          <div class="result-title error-text">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="10"></circle>
+              <line x1="12" y1="8" x2="12" y2="12"></line>
+              <line x1="12" y1="16" x2="12.01" y2="16"></line>
+            </svg>
+            <span>Não foi possível converter</span>
+          </div>
+          <p id="resultErrorMessage" class="result-error-msg"></p>
+          <div class="result-actions">
+            <button id="retryBtn" class="secondary-btn" type="button">Tentar novamente</button>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <section id="historySection" class="history-card hidden">
+      <div class="section-header">
+        <h2>Recentes nesta sessão</h2>
+      </div>
+      <ul id="historyList" class="history-list"></ul>
+    </section>
+
+    <footer class="footer">
+      <span>Execução 100% local em 127.0.0.1 · Arquivos temporários removidos automaticamente</span>
+    </footer>
+  </div>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,15 @@
+fastapi==0.168.4
+uvicorn==0.58.0
+python-multipart==0.0.37
+pymupdf==2.3
+pymupdf4llm==2.3
+pdf2docx==0.5.13
+python-docx==1.2.0
+dxpdf==0.8.1
+markdown==3.11.4
+mammoth==1.13.1
+markdownify==1.2.4
+Pillow==13.0.0
+openpyxl==3.1.5
+pytest==9.2.0
+httpx==0.29.0
