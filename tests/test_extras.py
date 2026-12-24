@@ -155,7 +155,12 @@ def test_txt_and_html_outgoing_conversions(tmp_path: Path) -> None:
 
     assert "ação" in dispatcher.convert_files([txt_file], "md", tmp_path / "t_md").output_path.read_text(encoding="utf-8")
     assert "<p>" in dispatcher.convert_files([txt_file], "html", tmp_path / "t_html").output_path.read_text(encoding="utf-8")
-    assert is_valid_pdf(dispatcher.convert_files([txt_file], "pdf", tmp_path / "t_pdf").output_path)
+    t_pdf = dispatcher.convert_files([txt_file], "pdf", tmp_path / "t_pdf").output_path
+    assert is_valid_pdf(t_pdf)
+    with pymupdf.open(str(t_pdf)) as doc:
+        t_pdf_text = "\n".join(page.get_text("text") for page in doc)
+    for forbidden in ("file://", "conversor_edge", "input.html", "AppData"):
+        assert forbidden not in t_pdf_text
     t_docx = dispatcher.convert_files([txt_file], "docx", tmp_path / "t_docx")
     assert "Parágrafo dois." in "\n".join(p.text for p in Document(str(t_docx.output_path)).paragraphs)
 
@@ -164,7 +169,12 @@ def test_txt_and_html_outgoing_conversions(tmp_path: Path) -> None:
         "<html><body><h1>Olá Mundo</h1><p>Texto com <b>coração</b>.</p><script>alert(1)</script></body></html>",
         encoding="utf-8",
     )
-    assert is_valid_pdf(dispatcher.convert_files([html_file], "pdf", tmp_path / "h_pdf").output_path)
+    h_pdf = dispatcher.convert_files([html_file], "pdf", tmp_path / "h_pdf").output_path
+    assert is_valid_pdf(h_pdf)
+    with pymupdf.open(str(h_pdf)) as doc:
+        h_pdf_text = "\n".join(page.get_text("text") for page in doc)
+    for forbidden in ("file://", "conversor_edge", "input.html", "AppData"):
+        assert forbidden not in h_pdf_text
     assert "Olá Mundo" in dispatcher.convert_files([html_file], "md", tmp_path / "h_md").output_path.read_text(encoding="utf-8")
     h_docx = dispatcher.convert_files([html_file], "docx", tmp_path / "h_docx")
     assert "Olá Mundo" in "\n".join(p.text for p in Document(str(h_docx.output_path)).paragraphs)

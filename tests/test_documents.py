@@ -85,6 +85,11 @@ def _extract_pdf_text(path: Path) -> str:
         return "\n".join(page.get_text("text") for page in doc)
 
 
+def _assert_no_browser_chrome(text: str) -> None:
+    for forbidden in ("file://", "conversor_edge", "input.html", "AppData", "sample"):
+        assert forbidden not in text, f"Cabeçalho/rodapé do navegador vazou no PDF: {forbidden!r}"
+
+
 def test_md_to_pdf(tmp_path: Path) -> None:
     src = tmp_path / "sample.md"
     dst = tmp_path / "out.pdf"
@@ -97,6 +102,7 @@ def test_md_to_pdf(tmp_path: Path) -> None:
     assert "Relatório de Ação" in text
     assert "coração" in text
     assert "Alfa" in text
+    _assert_no_browser_chrome(text)
 
 
 def test_md_to_docx_pandoc(tmp_path: Path) -> None:
@@ -142,6 +148,7 @@ def test_docx_to_pdf_dxpdf(tmp_path: Path) -> None:
     text = _extract_pdf_text(dst)
     assert "Relatório" in text or "Alfa" in text
     assert any("dxpdf" in w for w in result.warnings)
+    _assert_no_browser_chrome(text)
 
 
 def test_docx_to_pdf_fallback_mammoth_edge(
@@ -157,6 +164,7 @@ def test_docx_to_pdf_fallback_mammoth_edge(
     assert "Relatório de Ação" in text
     assert "Alfa" in text
     assert any("fallback" in w.lower() for w in result.warnings)
+    _assert_no_browser_chrome(text)
 
 
 def test_docx_to_md_pandoc(tmp_path: Path) -> None:

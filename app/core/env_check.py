@@ -98,7 +98,7 @@ def run_edge_pdf_smoke_test(edge_path: str) -> tuple[bool, str]:
             "--disable-extensions",
             f"--user-data-dir={profile_dir}",
             f"--print-to-pdf={pdf_path}",
-            "--print-to-pdf-no-header",
+            "--no-pdf-header-footer",
             html_path.resolve().as_uri(),
         ]
         try:

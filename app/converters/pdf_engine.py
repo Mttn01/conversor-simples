@@ -53,7 +53,7 @@ def html_to_pdf_via_edge(
             "--disable-extensions",
             f"--user-data-dir={profile_dir}",
             f"--print-to-pdf={output_pdf}",
-            "--print-to-pdf-no-header",
+            "--no-pdf-header-footer",
             html_path.resolve().as_uri(),
         ]
         try:
